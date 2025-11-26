@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Factory Simulator</title>
+    <style>
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 15px;
+        }
+
+        .app {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .slider-group {
+            margin: 20px 0;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 40px;
+            margin: 10px 0;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #startBtn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        #stopBtn {
+            background: #f44336;
+            color: white;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+
+        .material-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .material-btn {
+            flex: 1;
+            padding: 10px;
+            background: #e9ecef;
+            border: 2px solid transparent;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .material-btn.active {
+            background: #007bff;
+            color: white;
+            border-color: #0056b3;
+        }
+
+        .stats-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid #007bff;
+        }
+
+        .stat-card.defects {
+            border-left-color: #dc3545;
+        }
+
+        .stat-card.efficiency {
+            border-left-color: #28a745;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .production-line {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        #partContainer {
+            min-height: 100px;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .part {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .basic-stats {
+            font-weight: bold;
+            margin-top: 15px;
+            padding: 12px;
+            background: #e9ecef;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        /* Advanced Controls */
+.advanced-controls {
+    margin: 20px 0;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 10px;
+}
+
+.btn-secondary {
+    background: #6c757d !important;
+    color: white;
+    font-size: 14px !important;
+}
+
+/* Recipes Section */
+.recipes-section {
+    margin: 20px 0;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 10px;
+}
+
+.recipes-section h3 {
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.recipe-list {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.recipe-item {
+    padding: 10px;
+    margin: 5px 0;
+    background: white;
+    border-radius: 6px;
+    cursor: pointer;
+    border-left: 4px solid #007bff;
+    transition: all 0.2s ease;
+}
+
+.recipe-item:hover {
+    background: #e9ecef;
+    transform: translateX(5px);
+}
+
+.recipe-details {
+    font-size: 12px;
+    color: #666;
+    margin-top: 4px;
+}
+    </style>
+</head>
+<body>
+    <div class="app">
+        <h1>🏭 Factory Simulator</h1>
+        
+        <div class="controls">
+            <div class="slider-group">
+                <label>Temperature: <span id="tempValue">185</span>°C</label>
+                <input type="range" id="tempSlider" min="150" max="250" value="185">
+            </div>
+
+            <div class="slider-group">
+                <label>Cycle Time: <span id="cycleValue">2.5</span>s</label>
+                <input type="range" id="cycleSlider" min="1" max="5" step="0.1" value="2.5">
+            </div>
+
+            <div class="slider-group">
+                <label>Pressure: <span id="pressureValue">Medium</span></label>
+                <select id="pressureSelect">
+                    <option value="low">Low</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="high">High</option>
+                </select>
+            </div>
+
+            <div class="slider-group">
+                <label>Material:</label>
+                <div class="material-buttons">
+                    <button class="material-btn active" data-material="abs">ABS</button>
+                    <button class="material-btn" data-material="polypropylene">Polypropylene</button>
+                    <button class="material-btn" data-material="nylon">Nylon</button>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button id="startBtn">START PRODUCTION</button>
+                <button id="stopBtn" disabled>STOP</button>
+            </div>
+        </div>
+
+        <!-- STATS PANEL -->
+        <div class="stats-panel">
+            <div class="stat-card">
+                <span class="stat-value" id="outputRate">0/hr</span>
+                <span class="stat-label">Output</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value" id="quality">95%</span>
+                <span class="stat-label">Quality</span>
+            </div>
+            <div class="stat-card defects">
+                <span class="stat-value" id="defectCount">0</span>
+                <span class="stat-label">Defects</span>
+            </div>
+            <div class="stat-card efficiency">
+                <span class="stat-value" id="efficiency">100%</span>
+                <span class="stat-label">Efficiency</span>
+            </div>
+        </div>
+
+        <!-- PRODUCTION LINE -->
+        <div class="production-line">
+            <div id="partContainer"></div>
+            <div class="basic-stats">
+                Total Parts Produced: <span id="partCount">0</span>
+            </div>
+        </div>
+
+                <!-- NEW: Advanced Controls -->
+        <div class="advanced-controls">
+            <div class="button-group">
+                <button onclick="factory.saveRecipe()" class="btn-secondary">💾 Save Recipe</button>
+                <button onclick="factory.exportData()" class="btn-secondary">📊 Export Data</button>
+                <button onclick="factory.resetProduction()" class="btn-secondary">🔄 Reset</button>
+            </div>
+        </div>
+
+        <!-- NEW: Saved Recipes -->
+        <div class="recipes-section">
+            <h3>📁 Saved Recipes</h3>
+            <div id="recipeList" class="recipe-list">
+                <!-- Recipes will appear here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // YOUR JAVASCRIPT CODE GOES HERE - COPY AND PASTE YOUR ENTIRE JavaScript
+        class FactorySimulator {
+            constructor() {
+                this.isRunning = false;
+                this.partCount = 0;
+                this.defectCount = 0;
+                this.currentMaterial = 'abs';
+                this.intervalId = null;
+                this.init();
+            }
+
+            init() {
+                console.log("🚀 Factory Simulator Starting...");
+                
+                // Get all elements
+                this.tempSlider = document.getElementById('tempSlider');
+                this.tempValue = document.getElementById('tempValue');
+                this.startBtn = document.getElementById('startBtn');
+                this.stopBtn = document.getElementById('stopBtn');
+                this.partCountDisplay = document.getElementById('partCount');
+                this.qualityDisplay = document.getElementById('quality');
+                this.partContainer = document.getElementById('partContainer');
+                this.cycleSlider = document.getElementById('cycleSlider');
+                this.cycleValue = document.getElementById('cycleValue');
+                this.pressureSelect = document.getElementById('pressureSelect');
+                this.pressureValue = document.getElementById('pressureValue');
+                this.defectCountDisplay = document.getElementById('defectCount');
+                this.efficiencyDisplay = document.getElementById('efficiency');
+                this.outputDisplay = document.getElementById('outputRate');
+
+                this.setupEventListeners();
+                this.setupMaterialButtons();
+                this.updateDisplay();
+                
+                console.log("✅ Factory Simulator Ready!");
+            }
+
+            setupEventListeners() {
+                this.tempSlider.addEventListener('input', () => {
+                    this.tempValue.textContent = this.tempSlider.value;
+                    this.updateDisplay();
+                });
+
+                this.cycleSlider.addEventListener('input', () => {
+                    this.cycleValue.textContent = this.cycleSlider.value;
+                    this.updateDisplay();
+                });
+
+                this.pressureSelect.addEventListener('change', () => {
+                    this.pressureValue.textContent = this.pressureSelect.options[this.pressureSelect.selectedIndex].text;
+                    this.updateDisplay();
+                });
+
+                this.startBtn.addEventListener('click', () => this.startProduction());
+                this.stopBtn.addEventListener('click', () => this.stopProduction());
+            }
+
+            setupMaterialButtons() {
+                document.querySelectorAll('.material-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.material-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.currentMaterial = e.target.dataset.material;
+                        this.updateDisplay();
+                    });
+                });
+            }
+
+            calculateQuality() {
+                const temp = parseInt(this.tempSlider.value);
+                const cycleTime = parseFloat(this.cycleSlider.value);
+                const pressure = this.pressureSelect.value;
+                
+                let quality = 95;
+
+                if (temp < 170 || temp > 220) quality -= 15;
+                else if (temp >= 180 && temp <= 200) quality += 5;
+
+                if (cycleTime < 2.0) quality -= 8;
+                if (cycleTime > 3.5) quality += 3;
+
+                if (pressure === 'low') quality -= 5;
+                if (pressure === 'high') quality -= 3;
+
+                if (this.currentMaterial === 'nylon' && temp < 180) quality -= 10;
+                if (this.currentMaterial === 'polypropylene' && temp > 230) quality -= 8;
+
+                return Math.max(70, Math.min(100, quality));
+            }
+
+            calculateOutput() {
+                const cycleTime = parseFloat(this.cycleSlider.value);
+                const secondsPerHour = 3600;
+                return Math.floor(secondsPerHour / cycleTime);
+            }
+
+            calculateEfficiency() {
+                if (this.partCount === 0) return 100;
+                return 100 - (this.defectCount / this.partCount * 100);
+            }
+
+            producePart() {
+                this.partCount++;
+                const quality = this.calculateQuality();
+                const isDefective = Math.random() * 100 > quality;
+
+                if (isDefective) {
+                    this.defectCount++;
+                }
+
+                this.createPartVisual(isDefective);
+                this.updateDisplay();
+            }
+
+            createPartVisual(isDefective) {
+                const part = document.createElement('div');
+                part.className = 'part';
+                part.style.background = isDefective ? '#dc3545' : '#28a745';
+                
+                this.partContainer.appendChild(part);
+
+                part.style.transform = 'scale(0)';
+                setTimeout(() => {
+                    part.style.transform = 'scale(1.1)';
+                    setTimeout(() => part.style.transform = 'scale(1)', 150);
+                }, 100);
+
+                if (this.partContainer.children.length > 10) {
+                    this.partContainer.removeChild(this.partContainer.firstChild);
+                }
+            }
+
+            startProduction() {
+                this.isRunning = true;
+                this.startBtn.disabled = true;
+                this.stopBtn.disabled = false;
+
+                const cycleTime = parseFloat(this.cycleSlider.value) * 1000;
+                this.intervalId = setInterval(() => {
+                    this.producePart();
+                }, cycleTime);
+            }
+
+            stopProduction() {
+                this.isRunning = false;
+                this.startBtn.disabled = false;
+                this.stopBtn.disabled = true;
+                clearInterval(this.intervalId);
+            }
+
+            updateDisplay() {
+                this.partCountDisplay.textContent = this.partCount;
+                this.defectCountDisplay.textContent = this.defectCount;
+                this.qualityDisplay.textContent = Math.round(this.calculateQuality()) + '%';
+                this.efficiencyDisplay.textContent = Math.round(this.calculateEfficiency()) + '%';
+                this.outputDisplay.textContent = this.calculateOutput() + '/hr';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new FactorySimulator();
+        });
+
+        class FactorySimulator {
+    constructor() {
+        this.isRunning = false;
+        this.partCount = 0;
+        this.defectCount = 0;
+        this.currentMaterial = 'abs';
+        this.intervalId = null;
+        this.productionHistory = [];
+        this.init();
+    }
+
+    init() {
+        console.log("🚀 Advanced Factory Simulator Starting...");
+        
+        // Get all elements
+        this.tempSlider = document.getElementById('tempSlider');
+        this.tempValue = document.getElementById('tempValue');
+        this.startBtn = document.getElementById('startBtn');
+        this.stopBtn = document.getElementById('stopBtn');
+        this.partCountDisplay = document.getElementById('partCount');
+        this.qualityDisplay = document.getElementById('quality');
+        this.partContainer = document.getElementById('partContainer');
+        this.cycleSlider = document.getElementById('cycleSlider');
+        this.cycleValue = document.getElementById('cycleValue');
+        this.pressureSelect = document.getElementById('pressureSelect');
+        this.pressureValue = document.getElementById('pressureValue');
+        this.defectCountDisplay = document.getElementById('defectCount');
+        this.efficiencyDisplay = document.getElementById('efficiency');
+        this.outputDisplay = document.getElementById('outputRate');
+
+        this.setupEventListeners();
+        this.setupMaterialButtons();
+        this.loadRecipes();
+        this.updateDisplay();
+        
+        console.log("✅ Advanced Factory Simulator Ready!");
+    }
+
+    // NEW: Save recipes to localStorage
+    saveRecipe() {
+        const recipeName = prompt("Save current settings as:", `Recipe_${new Date().getTime()}`);
+        if (recipeName) {
+            const recipe = {
+                name: recipeName,
+                temperature: this.tempSlider.value,
+                cycleTime: this.cycleSlider.value,
+                pressure: this.pressureSelect.value,
+                material: this.currentMaterial,
+                timestamp: new Date().toISOString()
+            };
+            
+            const recipes = JSON.parse(localStorage.getItem('factoryRecipes') || '[]');
+            recipes.push(recipe);
+            localStorage.setItem('factoryRecipes', JSON.stringify(recipes));
+            
+            this.loadRecipes(); // Refresh the list
+            alert(`Recipe "${recipeName}" saved!`);
+        }
+    }
+
+    // NEW: Load saved recipes
+    loadRecipes() {
+        const recipes = JSON.parse(localStorage.getItem('factoryRecipes') || '[]');
+        const recipeList = document.getElementById('recipeList');
+        
+        if (recipeList) {
+            recipeList.innerHTML = recipes.map(recipe => `
+                <div class="recipe-item" onclick="factory.loadRecipe('${recipe.name}')">
+                    <strong>${recipe.name}</strong>
+                    <div class="recipe-details">
+                        ${recipe.temperature}°C • ${recipe.cycleTime}s • ${recipe.material}
+                    </div>
+                </div>
+            `).join('');
+        }
+    }
+
+    // NEW: Load a specific recipe
+    loadRecipe(recipeName) {
+        const recipes = JSON.parse(localStorage.getItem('factoryRecipes') || '[]');
+        const recipe = recipes.find(r => r.name === recipeName);
+        
+        if (recipe) {
+            this.tempSlider.value = recipe.temperature;
+            this.tempValue.textContent = recipe.temperature;
+            this.cycleSlider.value = recipe.cycleTime;
+            this.cycleValue.textContent = recipe.cycleTime;
+            this.pressureSelect.value = recipe.pressure;
+            this.pressureValue.textContent = recipe.pressure.charAt(0).toUpperCase() + recipe.pressure.slice(1);
+            
+            // Set material
+            document.querySelectorAll('.material-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.material === recipe.material) {
+                    btn.classList.add('active');
+                }
+            });
+            this.currentMaterial = recipe.material;
+            
+            this.updateDisplay();
+            alert(`Loaded recipe: ${recipeName}`);
+        }
+    }
+
+    // NEW: Export production data
+    exportData() {
+        const data = {
+            timestamp: new Date().toISOString(),
+            totalParts: this.partCount,
+            defects: this.defectCount,
+            efficiency: this.calculateEfficiency(),
+            settings: {
+                temperature: this.tempSlider.value,
+                cycleTime: this.cycleSlider.value,
+                pressure: this.pressureSelect.value,
+                material: this.currentMaterial
+            }
+        };
+        
+        const dataStr = JSON.stringify(data, null, 2);
+        const dataBlob = new Blob([dataStr], { type: 'application/json' });
+        
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(dataBlob);
+        link.download = `production_data_${new Date().getTime()}.json`;
+        link.click();
+    }
+
+    // NEW: Reset production
+    resetProduction() {
+        if (confirm("Reset all production data?")) {
+            this.partCount = 0;
+            this.defectCount = 0;
+            this.productionHistory = [];
+            this.partContainer.innerHTML = '';
+            this.updateDisplay();
+        }
+    }
+
+    setupEventListeners() {
+        this.tempSlider.addEventListener('input', () => {
+            this.tempValue.textContent = this.tempSlider.value;
+            this.updateDisplay();
+        });
+
+        this.cycleSlider.addEventListener('input', () => {
+            this.cycleValue.textContent = this.cycleSlider.value;
+            this.updateDisplay();
+        });
+
+        this.pressureSelect.addEventListener('change', () => {
+            this.pressureValue.textContent = this.pressureSelect.options[this.pressureSelect.selectedIndex].text;
+            this.updateDisplay();
+        });
+
+        this.startBtn.addEventListener('click', () => this.startProduction());
+        this.stopBtn.addEventListener('click', () => this.stopProduction());
+    }
+
+    setupMaterialButtons() {
+        document.querySelectorAll('.material-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.material-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                this.currentMaterial = e.target.dataset.material;
+                this.updateDisplay();
+            });
+        });
+    }
+
+    calculateQuality() {
+        const temp = parseInt(this.tempSlider.value);
+        const cycleTime = parseFloat(this.cycleSlider.value);
+        const pressure = this.pressureSelect.value;
+        
+        let quality = 95;
+
+        if (temp < 170 || temp > 220) quality -= 15;
+        else if (temp >= 180 && temp <= 200) quality += 5;
+
+        if (cycleTime < 2.0) quality -= 8;
+        if (cycleTime > 3.5) quality += 3;
+
+        if (pressure === 'low') quality -= 5;
+        if (pressure === 'high') quality -= 3;
+
+        if (this.currentMaterial === 'nylon' && temp < 180) quality -= 10;
+        if (this.currentMaterial === 'polypropylene' && temp > 230) quality -= 8;
+
+        return Math.max(70, Math.min(100, quality));
+    }
+
+    calculateOutput() {
+        const cycleTime = parseFloat(this.cycleSlider.value);
+        const secondsPerHour = 3600;
+        return Math.floor(secondsPerHour / cycleTime);
+    }
+
+    calculateEfficiency() {
+        if (this.partCount === 0) return 100;
+        return 100 - (this.defectCount / this.partCount * 100);
+    }
+
+    producePart() {
+        this.partCount++;
+        const quality = this.calculateQuality();
+        const isDefective = Math.random() * 100 > quality;
+
+        if (isDefective) {
+            this.defectCount++;
+        }
+
+        // NEW: Record production history
+        this.productionHistory.push({
+            timestamp: new Date(),
+            quality: quality,
+            defective: isDefective,
+            settings: {
+                temperature: this.tempSlider.value,
+                cycleTime: this.cycleSlider.value,
+                pressure: this.pressureSelect.value,
+                material: this.currentMaterial
+            }
+        });
+
+        this.createPartVisual(isDefective);
+        this.updateDisplay();
+    }
+
+    createPartVisual(isDefective) {
+        const part = document.createElement('div');
+        part.className = 'part';
+        part.style.background = isDefective ? '#dc3545' : '#28a745';
+        part.title = isDefective ? 'Defective Part' : 'Good Part';
+        
+        this.partContainer.appendChild(part);
+
+        part.style.transform = 'scale(0)';
+        setTimeout(() => {
+            part.style.transform = 'scale(1.1)';
+            setTimeout(() => part.style.transform = 'scale(1)', 150);
+        }, 100);
+
+        if (this.partContainer.children.length > 15) {
+            this.partContainer.removeChild(this.partContainer.firstChild);
+        }
+    }
+
+    startProduction() {
+        this.isRunning = true;
+        this.startBtn.disabled = true;
+        this.stopBtn.disabled = false;
+
+        const cycleTime = parseFloat(this.cycleSlider.value) * 1000;
+        this.intervalId = setInterval(() => {
+            this.producePart();
+        }, cycleTime);
+    }
+
+    stopProduction() {
+        this.isRunning = false;
+        this.startBtn.disabled = false;
+        this.stopBtn.disabled = true;
+        clearInterval(this.intervalId);
+    }
+
+    updateDisplay() {
+        this.partCountDisplay.textContent = this.partCount;
+        this.defectCountDisplay.textContent = this.defectCount;
+        this.qualityDisplay.textContent = Math.round(this.calculateQuality()) + '%';
+        this.efficiencyDisplay.textContent = Math.round(this.calculateEfficiency()) + '%';
+        this.outputDisplay.textContent = this.calculateOutput() + '/hr';
+    }
+}
+
+// Make factory globally accessible
+let factory;
+
+document.addEventListener('DOMContentLoaded', () => {
+    factory = new FactorySimulator();
+});
+    </script>
+</body>
+</html>
